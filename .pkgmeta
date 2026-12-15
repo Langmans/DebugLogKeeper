@@ -1,0 +1,12 @@
+package-as: DebugLogKeeper
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - annotations
+  - coverage
+  - tests
+  - debuglogkeeper-dev-1.rockspec
+  - stylua.toml
