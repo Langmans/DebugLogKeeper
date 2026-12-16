@@ -3,6 +3,7 @@
 ## Notes: Keeps _DebugLog's log past a reload or logout, in plain text in the saved variables. /dlsave reloads to write it out.
 ## Author: Langmans
 ## Version: @project-version@
+## Category: Development Tools
 ## Dependencies: _DebugLog
 ## SavedVariables: DebugLogKeeperDB
 ## X-License: MIT
