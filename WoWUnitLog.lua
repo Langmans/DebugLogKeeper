@@ -28,7 +28,9 @@ function Addon.LogTests()
             local status = test:Status()
             if status > 1 and logged[test] ~= status then
                 logged[test] = status
-                local line = Column(group.name) .. "~" .. Column(test.name) .. "~" .. STATUS[status]
+                -- _DebugLog shows the last "word~" in front as the category: the group, so the
+                -- dropdown filters by addon; the test's name leads the message.
+                local line = Column(group.name) .. "~" .. Column(test.name) .. ": " .. STATUS[status]
                 if status > PASSED then line = "WARN~" .. line .. ": " .. Column(test.errors[1]) end
                 api.DebugLog(TAB, "%s", line)
             end

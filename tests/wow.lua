@@ -92,8 +92,10 @@ function NewClient(options)
     _G.UnitName = function(unit)
         return unit == "player" and "Trudy" or nil
     end
+    -- At logout the Forever client answers an empty realm name.
+    local loggingOut = false
     _G.GetRealmName = function()
-        return "Ps"
+        return loggingOut and "" or "Ps"
     end
     _G.ReloadUI = function()
         client.reloads = client.reloads + 1
@@ -125,10 +127,15 @@ function NewClient(options)
         end
     end
 
-    function client:Logout()
+    ---Fires an event at every frame that registered it.
+    local function Fire(event)
         for _, frame in ipairs(frames) do
-            if frame.events.PLAYER_LOGOUT then frame.OnEvent(frame, "PLAYER_LOGOUT") end
+            if frame.events[event] then frame.OnEvent(frame, event) end
         end
+    end
+    function client:Logout()
+        loggingOut = true
+        Fire("PLAYER_LOGOUT")
     end
     function client:RunTests()
         _G.WoWUnit:UpdateStatus()
@@ -150,5 +157,6 @@ function NewClient(options)
     for _, file in ipairs(TOC_FILES) do
         assert(loadfile(file))(name, client.ns)
     end
+    Fire("PLAYER_LOGIN")
     return client
 end

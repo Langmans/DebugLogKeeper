@@ -13,6 +13,7 @@ Addon.MAX_SESSIONS = 5
 local DEBUGLOG = "_DebugLog" -- the addon whose log this keeps
 local STAMP = "%Y-%m-%d %H:%M:%S"
 local started = time()
+local character = "" -- "Name-Realm", taken at login: at logout the client answers an empty realm
 
 ---A global of the addon's own, the folder name first ("DebugLogKeeperDB").
 ---@param suffix string
@@ -79,7 +80,7 @@ function Addon.Keep()
     table.insert(db.sessions, 1, {
         from = date(STAMP, started),
         to = date(STAMP, time()),
-        character = UnitName("player") .. "-" .. GetRealmName(),
+        character = character,
         tabs = tabs,
     })
     for i = #db.sessions, Addon.MAX_SESSIONS + 1, -1 do
@@ -88,8 +89,19 @@ function Addon.Keep()
 end
 
 local frame = CreateFrame("Frame")
+frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_LOGOUT")
-frame:SetScript("OnEvent", Addon.Keep)
+---Login takes the character's name, logout keeps the log.
+---@param _ table the frame
+---@param event string
+local function OnEvent(_, event)
+    if event == "PLAYER_LOGIN" then
+        character = UnitName("player") .. "-" .. GetRealmName()
+    else
+        Addon.Keep()
+    end
+end
+frame:SetScript("OnEvent", OnEvent)
 
 -- A reload writes the saved variables, so this is how to get the log onto disk mid-session.
 local slash = addonName:upper()

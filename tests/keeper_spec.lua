@@ -27,6 +27,7 @@ describe("keeping the log", function()
         assert.are.same({ clock(5) .. " one" }, session.tabs.Other)
         assert.are.equal(os.date("%Y-%m-%d %H:%M:%S", START), session.from)
         assert.are.equal(os.date("%Y-%m-%d %H:%M:%S", START + 600), session.to)
+        -- Taken at login: at logout the client no longer knows the realm.
         assert.are.equal("Trudy-Ps", session.character)
     end)
 
