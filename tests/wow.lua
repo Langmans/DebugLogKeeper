@@ -23,6 +23,8 @@
 ---@field wowunit? TestUnitGroup[] WoWUnit's groups; nil: WoWUnit is not there
 ---@field surname? string the character's surname, UnitName's second value on Forever
 ---@field realm? string GetRealmName(); default "", as on Forever
+---@field gui? table _DebugLog's GUI module as another addon may have left it
+---@field noGUI? boolean _DebugLog has no GUI module
 
 ---@class TestClient
 ---@field ns table the addon's namespace
@@ -30,6 +32,7 @@
 ---@field now number the clock time() returns; move it forward to let time pass
 ---@field reloads number how often ReloadUI ran
 ---@field logged string[] what went to DLAPI.DebugLog, as "tab: text"
+---@field gui table _DebugLog's GUI module
 ---@field Logout fun(self: TestClient) fires PLAYER_LOGOUT
 ---@field Saved fun(self: TestClient): table? the addon's saved variables
 ---@field Slash fun(self: TestClient, command: string) runs a slash command as typed
@@ -114,7 +117,17 @@ function NewClient(options)
         return frame
     end
 
-    local debugLog = options.debuglog ~= false and { debuglog = options.debuglog } or nil
+    -- _DebugLog's GUI module, where its window reads the magic button's settings when created.
+    client.gui = options.gui or {}
+    local debugLog = options.debuglog ~= false
+            and {
+                debuglog = options.debuglog,
+                GetModule = function(_, module, silent)
+                    assert(silent, "GetModule without silent errors when the module is missing")
+                    return module == "GUI" and not options.noGUI and client.gui or nil
+                end,
+            }
+        or nil
     if options.noLibStub then
         _G.LibStub = nil
     else

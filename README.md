@@ -11,8 +11,8 @@ saved variables as plain text, so it can be read outside the game, by you or by 
 - At every logout or `/reload` the session's lines go in, per _DebugLog tab, with their time.
 - The newest 2000 lines per tab, and the last 5 sessions, newest first.
 - Colours, icons and link codes are stripped; a link keeps its text.
-- `/dlsave` (or `/debuglogkeeper`) reloads the interface, which is how to get the log onto disk
-  without logging out.
+- `/dlsave` (or `/debuglogkeeper`), or the **Save** button left of Close in _DebugLog's window,
+  reloads the interface, which is how to get the log onto disk without logging out.
 - With WoWUnit installed, its test results go to
   _DebugLog too, in a "WoWUnit" tab: a line each time a test's status changes, a failure with its
   error, e.g. `WARN~Lightsworn~tooltip: Failed: …/Tests.lua:12: Expected 3 Got 2`. The addon is
@@ -51,6 +51,10 @@ not saved.
 How it works: _DebugLog keeps its log in its AceAddon object (`debuglog`, tab name → entries
 `{ t = time, m = text }`), which this addon reads through `LibStub("AceAddon-3.0"):GetAddon("_DebugLog")`
 on `PLAYER_LOGOUT`. Nothing in _DebugLog is changed or hooked.
+
+The Save button is the magic button of _DebugLog's frame widget, which _DebugLog leaves unused:
+its window reads `debugLog_defaultMagicButtonText`, `…StatusText` and `…CB` from its GUI module when
+it is created, and `SaveButton.lua` sets those (unless another addon already set the callback).
 
 WoWUnit runs each test group five times after its event and calls `WoWUnit:UpdateStatus()` after
 every round. `WoWUnitLog.lua` hooks that call with `hooksecurefunc`, walks `WoWUnit.children`

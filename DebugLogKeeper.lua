@@ -52,12 +52,24 @@ local function Character()
     return realm == "" and name or name .. "-" .. realm
 end
 
----_DebugLog's log: tab name -> its lines. Nil when that addon is missing or logged nothing.
----@return table<string, AddonDebugLogEntry[]>?
-local function SourceLog()
+---_DebugLog's AceAddon object, nil when it is not there.
+---@return AddonDebugLog?
+function Addon.Source()
     local aceAddon = LibStub and LibStub("AceAddon-3.0", true)
     ---@type AddonDebugLog?
     local source = aceAddon and aceAddon:GetAddon(DEBUGLOG, true)
+    return source
+end
+
+---A reload writes the saved variables, so this is how to get the log onto disk mid-session.
+function Addon.Save()
+    ReloadUI()
+end
+
+---_DebugLog's log: tab name -> its lines. Nil when that addon is missing or logged nothing.
+---@return table<string, AddonDebugLogEntry[]>?
+local function SourceLog()
+    local source = Addon.Source()
     return source and source.debuglog
 end
 
@@ -105,10 +117,7 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGOUT")
 frame:SetScript("OnEvent", Addon.Keep)
 
--- A reload writes the saved variables, so this is how to get the log onto disk mid-session.
 local slash = addonName:upper()
 _G["SLASH_" .. slash .. "1"] = "/" .. addonName:lower()
 _G["SLASH_" .. slash .. "2"] = "/" .. Addon.SLASH_ALIAS
-SlashCmdList[slash] = function()
-    ReloadUI()
-end
+SlashCmdList[slash] = Addon.Save

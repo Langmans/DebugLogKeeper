@@ -7,10 +7,19 @@
 ---@field MAX_LINES number
 ---@field MAX_SESSIONS number
 ---@field Plain fun(text: string): string a log line without the client's escape sequences
+---@field Source fun(): AddonDebugLog? _DebugLog's AceAddon object
+---@field Save fun() reloads, which writes the log to disk
 
 ---_DebugLog's AceAddon object, as far as it is read here.
 ---@class AddonDebugLog
 ---@field debuglog? table<string, AddonDebugLogEntry[]> tab name -> its lines, this session only
+---@field GetModule fun(self: AddonDebugLog, name: string, silent: boolean): table?
+
+---_DebugLog's GUI module: its window sets up the magic button from these when created.
+---@class AddonDebugLogGUI
+---@field debugLog_defaultMagicButtonText? string
+---@field debugLog_defaultMagicButtonStatusText? string
+---@field debugLog_defaultMagicButtonCB? fun(button: table, mouseButton: string)
 
 ---A line in _DebugLog's log: when, and the text as the logging addon formatted it.
 ---@class AddonDebugLogEntry
