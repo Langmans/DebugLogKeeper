@@ -15,7 +15,8 @@ saved variables as plain text, so it can be read outside the game, by you or by 
   without logging out.
 - With WoWUnit installed, its test results go to
   _DebugLog too, in a "WoWUnit" tab: a line each time a test's status changes, a failure with its
-  error, e.g. `WARN~Lightsworn~tooltip~Failed: …/Tests.lua:12: Expected 3 Got 2`.
+  error, e.g. `WARN~Lightsworn~tooltip: Failed: …/Tests.lua:12: Expected 3 Got 2`. The addon is
+  the line's category in _DebugLog, so its Cat dropdown filters by addon.
 
 Needs _DebugLog. Made for WoW: Forever.
 
