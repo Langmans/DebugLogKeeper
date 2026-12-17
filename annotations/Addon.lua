@@ -49,6 +49,10 @@ WoWUnit = nil
 ---@type AddonDLAPI?
 DLAPI = nil
 
+---Forever's name constants; the language server's stubs lack them.
+---@class Constants
+---@field CharacterNameSeparatorConsts {CHARACTERNAME_SURNAME_SEPARATOR: string}?
+
 ---The saved variables.
 ---@class AddonDB
 ---@field sessions? AddonSession[] newest first

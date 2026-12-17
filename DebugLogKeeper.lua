@@ -13,7 +13,6 @@ Addon.MAX_SESSIONS = 5
 local DEBUGLOG = "_DebugLog" -- the addon whose log this keeps
 local STAMP = "%Y-%m-%d %H:%M:%S"
 local started = time()
-local character = "" -- "Name-Realm", taken at login: at logout the client answers an empty realm
 
 ---A global of the addon's own, the folder name first ("DebugLogKeeperDB").
 ---@param suffix string
@@ -37,6 +36,20 @@ function Addon.Plain(text)
         :gsub("|n", " ")
         :gsub("\1", "|")
     return text
+end
+
+---The character as the client names it. Forever gives characters a surname, UnitName's second
+---value, joined with CHARACTERNAME_SURNAME_SEPARATOR ("Trudy Ps"), and has no realms: its realm
+---name is empty. Elsewhere "Name-Realm".
+---@return string
+local function Character()
+    local name, surname = UnitName("player")
+    if surname and surname ~= "" then
+        local consts = Constants and Constants.CharacterNameSeparatorConsts
+        name = name .. (consts and consts.CHARACTERNAME_SURNAME_SEPARATOR or " ") .. surname
+    end
+    local realm = GetRealmName()
+    return realm == "" and name or name .. "-" .. realm
 end
 
 ---_DebugLog's log: tab name -> its lines. Nil when that addon is missing or logged nothing.
@@ -80,7 +93,7 @@ function Addon.Keep()
     table.insert(db.sessions, 1, {
         from = date(STAMP, started),
         to = date(STAMP, time()),
-        character = character,
+        character = Character(),
         tabs = tabs,
     })
     for i = #db.sessions, Addon.MAX_SESSIONS + 1, -1 do
@@ -89,19 +102,8 @@ function Addon.Keep()
 end
 
 local frame = CreateFrame("Frame")
-frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_LOGOUT")
----Login takes the character's name, logout keeps the log.
----@param _ table the frame
----@param event string
-local function OnEvent(_, event)
-    if event == "PLAYER_LOGIN" then
-        character = UnitName("player") .. "-" .. GetRealmName()
-    else
-        Addon.Keep()
-    end
-end
-frame:SetScript("OnEvent", OnEvent)
+frame:SetScript("OnEvent", Addon.Keep)
 
 -- A reload writes the saved variables, so this is how to get the log onto disk mid-session.
 local slash = addonName:upper()

@@ -21,6 +21,8 @@
 ---@field noDLAPI? boolean _DebugLog has not registered its DLAPI
 ---@field saved? table the saved variables as the last logout left them
 ---@field wowunit? TestUnitGroup[] WoWUnit's groups; nil: WoWUnit is not there
+---@field surname? string the character's surname, UnitName's second value on Forever
+---@field realm? string GetRealmName(); default "", as on Forever
 
 ---@class TestClient
 ---@field ns table the addon's namespace
@@ -89,14 +91,14 @@ function NewClient(options)
         return client.now
     end
     _G.date = os.date
+    -- Forever: a character has a surname, UnitName's second value, and the realm name is empty.
     _G.UnitName = function(unit)
-        return unit == "player" and "Trudy" or nil
+        if unit == "player" then return "Trudy", options.surname end
     end
-    -- At logout the Forever client answers an empty realm name.
-    local loggingOut = false
     _G.GetRealmName = function()
-        return loggingOut and "" or "Ps"
+        return options.realm or ""
     end
+    _G.Constants = { CharacterNameSeparatorConsts = { CHARACTERNAME_SURNAME_SEPARATOR = " " } }
     _G.ReloadUI = function()
         client.reloads = client.reloads + 1
     end
@@ -134,7 +136,6 @@ function NewClient(options)
         end
     end
     function client:Logout()
-        loggingOut = true
         Fire("PLAYER_LOGOUT")
     end
     function client:RunTests()

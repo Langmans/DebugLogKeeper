@@ -27,8 +27,19 @@ describe("keeping the log", function()
         assert.are.same({ clock(5) .. " one" }, session.tabs.Other)
         assert.are.equal(os.date("%Y-%m-%d %H:%M:%S", START), session.from)
         assert.are.equal(os.date("%Y-%m-%d %H:%M:%S", START + 600), session.to)
-        -- Taken at login: at logout the client no longer knows the realm.
-        assert.are.equal("Trudy-Ps", session.character)
+    end)
+
+    it("names the character as the client does: with its surname, and its realm where there is one", function()
+        local function character(options)
+            options.debuglog = { Tab = { entry(0, "x") } }
+            local client = NewClient(options)
+            client:Logout()
+            return client:Saved().sessions[1].character
+        end
+        assert.are.equal("Trudy Ps", character({ surname = "Ps" })) -- Forever: no realm
+        assert.are.equal("Trudy", character({ surname = "" }))
+        assert.are.equal("Trudy", character({}))
+        assert.are.equal("Trudy-Camelot", character({ realm = "Camelot" }))
     end)
 
     it("strips colours, textures and links, and keeps an escaped bar as one", function()

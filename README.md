@@ -30,7 +30,7 @@ DebugLogKeeperDB = {
         {
             ["from"] = "2026-12-15 19:02:11",
             ["to"] = "2026-12-15 19:40:45",
-            ["character"] = "Trudy-Ps",
+            ["character"] = "Trudy Ps",
             ["tabs"] = {
                 ["GatherMate2_MapFilter"] = {
                     "19:02:13 start~map button",
@@ -42,7 +42,8 @@ DebugLogKeeperDB = {
 }
 ```
 
-A long tab starts with a line `(n older lines dropped)`. A session in which nothing was logged is
+`character` is the name as the client shows it: on Forever with the character's surname and without
+a realm ("Trudy Ps"), elsewhere "Name-Realm". A long tab starts with a line `(n older lines dropped)`. A session in which nothing was logged is
 not saved.
 
 ## Development
