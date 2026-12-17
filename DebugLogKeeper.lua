@@ -61,6 +61,15 @@ function Addon.Source()
     return source
 end
 
+---_DebugLog's GUI module, nil when it is not there.
+---@return AddonDebugLogGUI?
+function Addon.GUI()
+    local source = Addon.Source()
+    ---@type AddonDebugLogGUI?
+    local gui = source and source:GetModule("GUI", true)
+    return gui
+end
+
 ---A reload writes the saved variables, so this is how to get the log onto disk mid-session.
 function Addon.Save()
     ReloadUI()

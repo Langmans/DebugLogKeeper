@@ -32,7 +32,9 @@
 ---@field now number the clock time() returns; move it forward to let time pass
 ---@field reloads number how often ReloadUI ran
 ---@field logged string[] what went to DLAPI.DebugLog, as "tab: text"
----@field gui table _DebugLog's GUI module
+---@field gui table _DebugLog's GUI module; a spec sets display and view to show a tab
+---@field formats table<string, table> the formats registered through DLAPI, by handle
+---@field tabFormats table<string, string> the format set per tab through DLAPI
 ---@field Logout fun(self: TestClient) fires PLAYER_LOGOUT
 ---@field Saved fun(self: TestClient): table? the addon's saved variables
 ---@field Slash fun(self: TestClient, command: string) runs a slash command as typed
@@ -72,10 +74,28 @@ function NewClient(options)
     local client = { name = name, now = 1797350400, reloads = 0, ns = {}, logged = {} } ---@type TestClient
     local frames = {}
 
+    -- DLAPI as _DebugLog has it: a tab is made by its first line, and its format can only be set
+    -- before that.
+    client.formats, client.tabFormats = {}, {}
+    local tabs = {}
     _G.DLAPI = not options.noDLAPI
             and {
                 DebugLog = function(tab, format, ...)
+                    tabs[tab] = true
                     client.logged[#client.logged + 1] = tab .. ": " .. format:format(...)
+                end,
+                RegisterFormat = function(handle, definition)
+                    client.formats[handle] = definition
+                end,
+                IsFormatRegistered = function(handle)
+                    return client.formats[handle] ~= nil
+                end,
+                SetFormat = function(tab, handle)
+                    assert(not tabs[tab], "SetFormat after the tab's first line does nothing")
+                    client.tabFormats[tab] = handle
+                end,
+                TimeToString = function(t)
+                    return os.date("%m-%d %H:%M:%S", t)
                 end,
             }
         or nil

@@ -13,10 +13,10 @@ saved variables as plain text, so it can be read outside the game, by you or by 
 - Colours, icons and link codes are stripped; a link keeps its text.
 - `/dlsave` (or `/debuglogkeeper`), or the **Save** button left of Close in _DebugLog's window,
   reloads the interface, which is how to get the log onto disk without logging out.
-- With WoWUnit installed, its test results go to
-  _DebugLog too, in a "WoWUnit" tab: a line each time a test's status changes, a failure with its
-  error, e.g. `WARN~Lightsworn~tooltip: Failed: …/Tests.lua:12: Expected 3 Got 2`. The addon is
-  the line's category in _DebugLog, so its Cat dropdown filters by addon.
+- With WoWUnit installed, its test results go to _DebugLog too, in a "WoWUnit" tab with columns
+  Result, Addon and Message: a line each time a test's status changes, a failure in red with its
+  error. The Result dropdown picks Passed, Mixed or Failed; the search box finds an addon. Saved as
+  e.g. `Failed~Lightsworn~tooltip: …/Tests.lua:12: Expected 3 Got 2`.
 
 Needs _DebugLog. Made for WoW: Forever.
 
@@ -59,7 +59,10 @@ it is created, and `SaveButton.lua` sets those (unless another addon already set
 WoWUnit runs each test group five times after its event and calls `WoWUnit:UpdateStatus()` after
 every round. `WoWUnitLog.lua` hooks that call with `hooksecurefunc`, walks `WoWUnit.children`
 (groups, then tests) and logs a test only when `test:Status()` differs from what it logged last
-(1 Idle, skipped; 2 Passed; 3 Mixed; 4 Failed, with `test.errors[1]`).
+(1 Idle, skipped; 2 Passed; 3 Mixed; 4 Failed, with `test.errors[1]`). Before the tab's first line
+it registers a format of its own (`DLAPI.RegisterFormat`, `DLAPI.SetFormat`), whose `GetSTData`
+splits `Result~Addon~text` into columns: _DebugLog's default format has one narrow category column
+only, which an addon name does not fit.
 
 Tests: `lua tests/check.lua` runs StyLua, WoW Lua LS and the busted specs with a 100% coverage
 check; `tests/setup-lua.ps1` sets up Lua 5.1 and the rocks in `.lua\`.

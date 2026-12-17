@@ -6,9 +6,7 @@
 local _, ns = ... ---@type string, Addon
 local Addon = ns
 
-local source = Addon.Source()
----@type AddonDebugLogGUI?
-local gui = source and source:GetModule("GUI", true)
+local gui = Addon.GUI()
 if gui and not gui.debugLog_defaultMagicButtonCB then
     gui.debugLog_defaultMagicButtonText = "Save"
     gui.debugLog_defaultMagicButtonStatusText = "Save the log to disk (reloads the interface)"
