@@ -13,6 +13,9 @@ saved variables as plain text, so it can be read outside the game, by you or by 
 - Colours, icons and link codes are stripped; a link keeps its text.
 - `/dlsave` (or `/debuglogkeeper`) reloads the interface, which is how to get the log onto disk
   without logging out.
+- With WoWUnit installed, its test results go to
+  _DebugLog too, in a "WoWUnit" tab: a line each time a test's status changes, a failure with its
+  error, e.g. `WARN~Lightsworn~tooltip~Failed: …/Tests.lua:12: Expected 3 Got 2`.
 
 Needs _DebugLog. Made for WoW: Forever.
 
@@ -46,6 +49,11 @@ not saved.
 How it works: _DebugLog keeps its log in its AceAddon object (`debuglog`, tab name → entries
 `{ t = time, m = text }`), which this addon reads through `LibStub("AceAddon-3.0"):GetAddon("_DebugLog")`
 on `PLAYER_LOGOUT`. Nothing in _DebugLog is changed or hooked.
+
+WoWUnit runs each test group five times after its event and calls `WoWUnit:UpdateStatus()` after
+every round. `WoWUnitLog.lua` hooks that call with `hooksecurefunc`, walks `WoWUnit.children`
+(groups, then tests) and logs a test only when `test:Status()` differs from what it logged last
+(1 Idle, skipped; 2 Passed; 3 Mixed; 4 Failed, with `test.errors[1]`).
 
 Tests: `lua tests/check.lua` runs StyLua, WoW Lua LS and the busted specs with a 100% coverage
 check; `tests/setup-lua.ps1` sets up Lua 5.1 and the rocks in `.lua\`.

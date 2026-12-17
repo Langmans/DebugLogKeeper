@@ -6,6 +6,7 @@
 ---@field SLASH_ALIAS string
 ---@field MAX_LINES number
 ---@field MAX_SESSIONS number
+---@field Plain fun(text: string): string a log line without the client's escape sequences
 
 ---_DebugLog's AceAddon object, as far as it is read here.
 ---@class AddonDebugLog
@@ -22,6 +23,31 @@
 ---@field to string logout or reload time
 ---@field character string "Name-Realm"
 ---@field tabs table<string, string[]> _DebugLog's tab name -> "HH:MM:SS text" lines
+
+---A WoWUnit test, as far as it is read here.
+---@class AddonUnitTest
+---@field name string
+---@field errors string[] newest first
+---@field Status fun(self: AddonUnitTest): number, number 1 Idle, 2 Passed, 3 Mixed, 4 Failed
+
+---@class AddonUnitGroup
+---@field name string
+---@field children AddonUnitTest[]
+
+---WoWUnit's frame, as far as it is read here.
+---@class AddonWoWUnit
+---@field children AddonUnitGroup[]
+---@field UpdateStatus fun(self: AddonWoWUnit)
+
+---@type AddonWoWUnit?
+WoWUnit = nil
+
+---_DebugLog's API.
+---@class AddonDLAPI
+---@field DebugLog fun(tab: string, format: string, ...: any)
+
+---@type AddonDLAPI?
+DLAPI = nil
 
 ---The saved variables.
 ---@class AddonDB

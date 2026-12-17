@@ -1,29 +1,87 @@
 -- A simulated client: _DebugLog as LibStub's AceAddon-3.0 hands it out (only its debuglog table,
--- tab name -> { { t = time, m = text } }), the event frame, the clock, the player and the slash
--- commands. NewClient() resets the globals, loads the .toc's files and logs in.
+-- tab name -> { { t = time, m = text } }) and its DLAPI, WoWUnit's registry of groups and tests,
+-- the event frame, the clock, the player and the slash commands. NewClient() resets the globals,
+-- loads the .toc's files and logs in.
+
+---A WoWUnit test as the spec sets it up: its status (1 Idle, 2 Passed, 3 Mixed, 4 Failed) and
+---its newest error.
+---@class TestUnitTest
+---@field name string
+---@field status number
+---@field error? string
+
+---@class TestUnitGroup
+---@field name string
+---@field tests TestUnitTest[]
 
 ---@class TestClientOptions
 ---@field name? string the addon's folder name, default "DebugLogKeeper"
 ---@field debuglog? table<string, { t: number, m: string }[]>|false _DebugLog's log; false: that addon is not there
 ---@field noLibStub? boolean no LibStub at all
+---@field noDLAPI? boolean _DebugLog has not registered its DLAPI
 ---@field saved? table the saved variables as the last logout left them
+---@field wowunit? TestUnitGroup[] WoWUnit's groups; nil: WoWUnit is not there
 
 ---@class TestClient
 ---@field ns table the addon's namespace
 ---@field name string
 ---@field now number the clock time() returns; move it forward to let time pass
 ---@field reloads number how often ReloadUI ran
+---@field logged string[] what went to DLAPI.DebugLog, as "tab: text"
 ---@field Logout fun(self: TestClient) fires PLAYER_LOGOUT
 ---@field Saved fun(self: TestClient): table? the addon's saved variables
 ---@field Slash fun(self: TestClient, command: string) runs a slash command as typed
+---@field RunTests fun(self: TestClient) one round of WoWUnit's tests: its UpdateStatus runs
+
+---WoWUnit's registry (WoWUnit.children) for the groups: each test answers Status() from the
+---spec's table, so a spec can change a status between rounds.
+---@param groups TestUnitGroup[]
+---@return table
+local function UnitRegistry(groups)
+    local children = {}
+    for i, group in ipairs(groups) do
+        local tests = {}
+        for j, spec in ipairs(group.tests) do
+            tests[j] = {
+                name = spec.name,
+                errors = setmetatable({}, {
+                    __index = function(_, k)
+                        return k == 1 and spec.error or nil
+                    end,
+                }),
+                Status = function()
+                    return spec.status, 1
+                end,
+            }
+        end
+        children[i] = { name = group.name, children = tests }
+    end
+    return { children = children, UpdateStatus = function() end }
+end
 
 ---@param options TestClientOptions?
 ---@return TestClient
 function NewClient(options)
     options = options or {}
     local name = options.name or "DebugLogKeeper"
-    local client = { name = name, now = 1797350400, reloads = 0, ns = {} } ---@type TestClient
+    local client = { name = name, now = 1797350400, reloads = 0, ns = {}, logged = {} } ---@type TestClient
     local frames = {}
+
+    _G.DLAPI = not options.noDLAPI
+            and {
+                DebugLog = function(tab, format, ...)
+                    client.logged[#client.logged + 1] = tab .. ": " .. format:format(...)
+                end,
+            }
+        or nil
+    _G.WoWUnit = options.wowunit and UnitRegistry(options.wowunit)
+    _G.hooksecurefunc = function(target, key, hook)
+        local original = target[key]
+        target[key] = function(...)
+            original(...)
+            hook(...)
+        end
+    end
 
     _G[name .. "DB"] = options.saved
     _G.SlashCmdList = {}
@@ -71,6 +129,9 @@ function NewClient(options)
         for _, frame in ipairs(frames) do
             if frame.events.PLAYER_LOGOUT then frame.OnEvent(frame, "PLAYER_LOGOUT") end
         end
+    end
+    function client:RunTests()
+        _G.WoWUnit:UpdateStatus()
     end
     function client:Saved()
         return _G[name .. "DB"]

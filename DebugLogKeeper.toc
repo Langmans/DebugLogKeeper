@@ -5,8 +5,10 @@
 ## Version: @project-version@
 ## Category: Development Tools
 ## Dependencies: _DebugLog
+## OptionalDeps: WoWUnit
 ## SavedVariables: DebugLogKeeperDB
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 
 DebugLogKeeper.lua
+WoWUnitLog.lua
